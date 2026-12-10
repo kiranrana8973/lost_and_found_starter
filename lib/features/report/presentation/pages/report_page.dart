@@ -107,12 +107,9 @@ class _ReportPageState extends State<ReportPage> {
                 prefixIcon: Icon(Icons.category_outlined),
                 border: OutlineInputBorder(),
               ),
-              items: _categories
-                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                  .toList(),
+              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
               onChanged: (value) => setState(() => _selectedCategory = value),
-              validator: (value) =>
-                  value == null ? 'Please select a category' : null,
+              validator: (value) => value == null ? 'Please select a category' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(

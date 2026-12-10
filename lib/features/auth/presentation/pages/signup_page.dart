@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -114,8 +114,7 @@ class _SignupPageState extends State<SignupPage> {
                   const SizedBox(height: 16),
                   FormField<String>(
                     initialValue: _selectedGender,
-                    validator: (value) =>
-                        value == null ? 'Please select your gender' : null,
+                    validator: (value) => value == null ? 'Please select your gender' : null,
                     builder: (field) => InputDecorator(
                       decoration: InputDecoration(
                         labelText: 'Gender',
@@ -161,13 +160,9 @@ class _SignupPageState extends State<SignupPage> {
                       prefixIcon: Icon(Icons.school_outlined),
                       border: OutlineInputBorder(),
                     ),
-                    items: _batches
-                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                        .toList(),
-                    onChanged: (value) =>
-                        setState(() => _selectedBatch = value),
-                    validator: (value) =>
-                        value == null ? 'Please select your batch' : null,
+                    items: _batches.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+                    onChanged: (value) => setState(() => _selectedBatch = value),
+                    validator: (value) => value == null ? 'Please select your batch' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -180,9 +175,7 @@ class _SignupPageState extends State<SignupPage> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
                         ),
                         onPressed: () => setState(
                           () => _obscurePassword = !_obscurePassword,
@@ -211,13 +204,10 @@ class _SignupPageState extends State<SignupPage> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureConfirmPassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                          _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
                         ),
                         onPressed: () => setState(
-                          () => _obscureConfirmPassword =
-                              !_obscureConfirmPassword,
+                          () => _obscureConfirmPassword = !_obscureConfirmPassword,
                         ),
                       ),
                     ),

@@ -1,8 +1,7 @@
-import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/pages/signup_page.dart';
+import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -28,7 +27,7 @@ class _LoginPageState extends State<LoginPage> {
     // if (_formKey.currentState!.validate()) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
+      MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
     );
   }
 
@@ -74,9 +73,7 @@ class _LoginPageState extends State<LoginPage> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
                         ),
                         onPressed: () => setState(
                           () => _obscurePassword = !_obscurePassword,
@@ -106,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
                       TextButton(
                         onPressed: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SignupPage()),
+                          MaterialPageRoute<void>(builder: (_) => const SignupPage()),
                         ),
                         child: const Text('Sign up'),
                       ),

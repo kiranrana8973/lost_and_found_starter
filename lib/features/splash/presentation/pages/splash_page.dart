@@ -16,7 +16,7 @@ class _SplashPageState extends State<SplashPage> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
+        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
       );
     });
   }
@@ -35,7 +35,10 @@ class _SplashPageState extends State<SplashPage> {
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 24),
-              const SizedBox(width: 160, child: LinearProgressIndicator()),
+              const SizedBox(
+                width: 160,
+                child: LinearProgressIndicator(),
+              ),
               const SizedBox(height: 16),
               Text('Version 1.0', style: Theme.of(context).textTheme.bodySmall),
             ],
