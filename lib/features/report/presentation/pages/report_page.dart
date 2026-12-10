@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:material_ui/material_ui.dart';
 
 class ReportPage extends StatefulWidget {
@@ -27,7 +25,6 @@ class _ReportPageState extends State<ReportPage> {
   ];
 
   String? _selectedCategory;
-  Uint8List? _imageBytes;
 
   @override
   void dispose() {
@@ -68,33 +65,23 @@ class _ReportPageState extends State<ReportPage> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: colorScheme.outline),
                 ),
-                child: _imageBytes != null
-                    ? Image.memory(_imageBytes!, fit: BoxFit.cover)
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.add_photo_alternate_outlined,
-                            size: 48,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Tap to add a photo',
-                            style: TextStyle(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 48,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Tap to add a photo',
+                      style: TextStyle(color: colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
               ),
             ),
-            if (_imageBytes != null)
-              TextButton.icon(
-                onPressed: _pickImage,
-                icon: const Icon(Icons.edit),
-                label: const Text('Change photo'),
-              ),
             const SizedBox(height: 24),
             TextFormField(
               controller: _itemNameController,
