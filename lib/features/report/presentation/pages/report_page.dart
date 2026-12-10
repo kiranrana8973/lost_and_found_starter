@@ -38,12 +38,12 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   void _pickImage() {
-    // TODO: pick an image and set _imageBytes
+    // Use Imagepicker
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    // TODO: send _imageBytes, item name, category, location and comment to the report use case
+    // Send to database or API (which will be taken care by your data layer)
   }
 
   @override

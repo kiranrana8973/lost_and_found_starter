@@ -1,4 +1,5 @@
 import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:lost_and_found_starter/core/utils/validators.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'signup_page.dart';
@@ -59,15 +60,7 @@ class _LoginPageState extends State<LoginPage> {
                       prefixIcon: Icon(Icons.email_outlined),
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
+                    validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -111,7 +104,8 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       const Text("Don't have an account?"),
                       TextButton(
-                        onPressed: () => Navigator.of(context).push(
+                        onPressed: () => Navigator.push(
+                          context,
                           MaterialPageRoute(builder: (_) => const SignupPage()),
                         ),
                         child: const Text('Sign up'),

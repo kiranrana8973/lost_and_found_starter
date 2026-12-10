@@ -14,9 +14,10 @@ class _SplashPageState extends State<SplashPage> {
     super.initState();
     Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
-      Navigator.of(
+      Navigator.pushReplacement(
         context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginPage()));
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+      );
     });
   }
 

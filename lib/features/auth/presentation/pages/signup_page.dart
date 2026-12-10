@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lost_and_found_starter/core/utils/validators.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -19,6 +20,13 @@ class _SignupPageState extends State<SignupPage> {
 
   static const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
   String? _selectedGender;
+
+  // Batches 37–42, each with sections A and B (e.g. 37-A, 37-B, ...).
+  static final _batches = [
+    for (var year = 37; year <= 42; year++)
+      for (final section in ['A', 'B']) '$year-$section',
+  ];
+  String? _selectedBatch;
 
   @override
   void dispose() {
@@ -81,15 +89,7 @@ class _SignupPageState extends State<SignupPage> {
                       prefixIcon: Icon(Icons.email_outlined),
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
+                    validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -112,20 +112,62 @@ class _SignupPageState extends State<SignupPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
+                  FormField<String>(
                     initialValue: _selectedGender,
-                    decoration: const InputDecoration(
-                      labelText: 'Gender',
-                      prefixIcon: Icon(Icons.wc_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _genders
-                        .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                        .toList(),
-                    onChanged: (value) =>
-                        setState(() => _selectedGender = value),
                     validator: (value) =>
                         value == null ? 'Please select your gender' : null,
+                    builder: (field) => InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: 'Gender',
+                        prefixIcon: const Icon(Icons.wc_outlined),
+                        border: const OutlineInputBorder(),
+                        errorText: field.errorText,
+                      ),
+                      child: RadioGroup<String>(
+                        groupValue: field.value,
+                        onChanged: (value) {
+                          setState(() => _selectedGender = value);
+                          field.didChange(value);
+                        },
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final g in _genders)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () {
+                                  setState(() => _selectedGender = g);
+                                  field.didChange(g);
+                                },
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Radio<String>(value: g),
+                                    Text(g),
+                                    const SizedBox(width: 8),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedBatch,
+                    decoration: const InputDecoration(
+                      labelText: 'Batch',
+                      prefixIcon: Icon(Icons.school_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _batches
+                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                        .toList(),
+                    onChanged: (value) =>
+                        setState(() => _selectedBatch = value),
+                    validator: (value) =>
+                        value == null ? 'Please select your batch' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -203,7 +245,7 @@ class _SignupPageState extends State<SignupPage> {
                     children: [
                       const Text('Already have an account?'),
                       TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () => Navigator.pop(context),
                         child: const Text('Login'),
                       ),
                     ],
