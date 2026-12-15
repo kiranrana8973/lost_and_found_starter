@@ -1,3 +1,4 @@
+import 'package:lost_and_found_starter/features/auth/presentation/pages/login_page.dart';
 import 'package:lost_and_found_starter/features/profile/presentation/pages/profile_page.dart';
 import 'package:lost_and_found_starter/features/report/presentation/pages/report_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,10 +18,39 @@ class _DashboardPageState extends State<DashboardPage> {
   static const _pages = [HomePage(), ReportPage(), ProfilePage()];
   static const _titles = ['Home', 'Report', 'Profile'];
 
+  void _toggleTheme() {
+    // Theme switching goes here.
+  }
+
+  void _logout() {
+    // Clear the session here once the auth data layer exists.
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_currentIndex])),
+      appBar: AppBar(
+        title: Text(_titles[_currentIndex]),
+        actions: [
+          if (_currentIndex == 0) ...[
+            IconButton(
+              tooltip: 'Change theme',
+              icon: const Icon(Icons.dark_mode_outlined),
+              onPressed: _toggleTheme,
+            ),
+            IconButton(
+              tooltip: 'Logout',
+              icon: const Icon(Icons.logout),
+              onPressed: _logout,
+            ),
+          ],
+        ],
+      ),
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,

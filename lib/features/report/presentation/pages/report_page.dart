@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+enum ReportType { lost, found }
+
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
 
@@ -25,6 +27,7 @@ class _ReportPageState extends State<ReportPage> {
   ];
 
   String? _selectedCategory;
+  ReportType _reportType = ReportType.lost;
 
   @override
   void dispose() {
@@ -83,6 +86,25 @@ class _ReportPageState extends State<ReportPage> {
               ),
             ),
             const SizedBox(height: 24),
+            SegmentedButton<ReportType>(
+              segments: const [
+                ButtonSegment(
+                  value: ReportType.lost,
+                  label: Text('Lost'),
+                  icon: Icon(Icons.search_off_outlined),
+                ),
+                ButtonSegment(
+                  value: ReportType.found,
+                  label: Text('Found'),
+                  icon: Icon(Icons.check_circle_outline),
+                ),
+              ],
+              selected: {_reportType},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) =>
+                  setState(() => _reportType = selection.first),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _itemNameController,
               textCapitalization: TextCapitalization.sentences,
