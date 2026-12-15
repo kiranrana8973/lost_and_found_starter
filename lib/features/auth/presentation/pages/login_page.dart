@@ -1,5 +1,5 @@
-import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'signup_page.dart';
