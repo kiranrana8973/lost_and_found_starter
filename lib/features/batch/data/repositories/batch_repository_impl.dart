@@ -10,20 +10,20 @@ class BatchRepositoryImpl implements IBatchRepository {
 
   // Later (API): add _remote and _networkInfo here.
 
+  final bool _isConnected = true;
+
   BatchRepositoryImpl({required this._local, required this._remote});
 
   @override
   Future<Either<Failure, List<BatchEntity>>> getAllBatches() async {
     try {
-      try {
-        // Online: get from the API and save to Hive.
-        await _local.cacheBatches(await _remote.getAllBatches());
-      } on NetworkFailure {
-        // Offline: use Hive, unless nothing is saved yet.
-        if ((await _local.getAllBatches()).isEmpty) rethrow;
+      if (_isConnected) {
+        final batches = await _remote.getAllBatches(); // API
+        return Right(batches);
+      } else {
+        final batches = await _local.getAllBatches(); // Hive
+        return Right(batches);
       }
-      // Both cases read from Hive, already sorted by name.
-      return Right(await _local.getAllBatches());
     } on Failure catch (e) {
       return Left(e);
     } catch (_) {

@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:lost_and_found_starter/core/api/api_service.dart';
 import 'package:lost_and_found_starter/core/hive/hive_service.dart';
 import 'package:lost_and_found_starter/features/auth/data/datasources/auth_datasource.dart';
 import 'package:lost_and_found_starter/features/auth/data/datasources/auth_local_datasource.dart';
@@ -9,6 +10,7 @@ import 'package:lost_and_found_starter/features/auth/domain/usecases/register_us
 import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:lost_and_found_starter/features/batch/data/datasources/batch_datasource.dart';
 import 'package:lost_and_found_starter/features/batch/data/datasources/batch_local_datasource.dart';
+import 'package:lost_and_found_starter/features/batch/data/datasources/batch_remote_datasource.dart';
 import 'package:lost_and_found_starter/features/batch/data/repositories/batch_repository_impl.dart';
 import 'package:lost_and_found_starter/features/batch/domain/repositories/batch_repository.dart';
 import 'package:lost_and_found_starter/features/batch/domain/usecases/create_batch_usecase.dart';
@@ -25,7 +27,7 @@ Future<void> initDependencies() async {
   await HiveService().init();
 
   // Later (API): register Dio, Connectivity and NetworkInfo here.
-
+  sl.registerLazySingleton(() => ApiService());
   // 2. Features
   await _initBatch();
   // why not await??
@@ -55,11 +57,16 @@ Future<void> _initBatch() async {
   // registerSingleton : only one instance is created and shared across the app.
   sl.registerSingleton<IBatchLocalDataSource>(batchLocalDataSource);
 
+  // Remote data source (API)
+  sl.registerLazySingleton<IBatchRemoteDataSource>(
+    () => BatchRemoteDataSource(api: sl()),
+  );
+
   // Later (API): register IBatchRemoteDataSource here.
 
   // Repository : registerLazySingleton : only one instance is created and shared across the app, but it's created lazily (when first requested).
   sl.registerLazySingleton<IBatchRepository>(
-    () => BatchRepositoryImpl(local: sl()),
+    () => BatchRepositoryImpl(local: sl(), remote: sl()),
   );
 
   // Usecases
