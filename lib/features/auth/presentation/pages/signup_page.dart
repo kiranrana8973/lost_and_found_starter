@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -21,7 +21,6 @@ class _SignupPageState extends State<SignupPage> {
   static const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
   String? _selectedGender;
 
-  // Batches 37–42, each with sections A and B (e.g. 37-A, 37-B, ...).
   static final _batches = [
     for (var year = 37; year <= 42; year++)
       for (final section in ['A', 'B']) '$year-$section',
