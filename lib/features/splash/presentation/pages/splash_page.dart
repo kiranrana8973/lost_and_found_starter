@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lost_and_found_starter/app/di/service_locator.dart';
 import 'package:lost_and_found_starter/features/auth/presentation/pages/login_page.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashPage extends StatefulWidget {
@@ -16,7 +19,12 @@ class _SplashPageState extends State<SplashPage> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
+        MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<AuthViewModel>(),
+            child: const LoginPage(),
+          ),
+        ),
       );
     });
   }

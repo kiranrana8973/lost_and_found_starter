@@ -1,5 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lost_and_found_starter/core/snackbar/my_snackbar.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/features/auth/domain/usecases/register_usecase.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_event.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_state.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_state.dart';
 import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +48,19 @@ class _SignupPageState extends State<SignupPage> {
 
   void _signup() {
     if (!_formKey.currentState!.validate()) return;
-    // TODO: call register use case via view model
+
+    context.read<AuthViewModel>().add(
+      RegisterEvent(
+        RegisterParams(
+          fullName: _nameController.text,
+          email: _emailController.text,
+          phoneNumber: _phoneController.text,
+          gender: _selectedGender!,
+          batchId: _selectedBatch!,
+          password: _passwordController.text,
+        ),
+      ),
+    );
   }
 
   @override
@@ -100,6 +118,10 @@ class _SignupPageState extends State<SignupPage> {
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.next,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly, // only 0-9
+                      LengthLimitingTextInputFormatter(10), // max 10 characters
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Phone Number',
                       prefixIcon: Icon(Icons.phone_outlined),
@@ -168,11 +190,21 @@ class _SignupPageState extends State<SignupPage> {
                       return DropdownButtonFormField<String>(
                         initialValue: _selectedBatch,
                         decoration: InputDecoration(
-                          labelText: 'Batch',
+                          labelText: 'Select Batch',
                           prefixIcon: const Icon(Icons.school_outlined),
                           border: const OutlineInputBorder(),
-                          helperText: isLoading ? 'Loading batches...' : null,
+                          helperText: isLoading
+                              ? 'Loading batches...'
+                              : hasError
+                              ? (state.errorMessage) ?? "could not load batches"
+                              : null,
+                          helperStyle: hasError
+                              ? TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                )
+                              : null,
                         ),
+
                         items: state.batches
                             .map(
                               (b) => DropdownMenuItem(
@@ -252,12 +284,40 @@ class _SignupPageState extends State<SignupPage> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _signup,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    child: const Text('Sign Up'),
+                  BlocConsumer<AuthViewModel, AuthState>(
+                    listener: (context, state) {
+                      if (state.status == AuthStatus.failure) {
+                        showSnackbar(
+                          context: context,
+                          message: state.errorMessage ?? 'Signup failed',
+                        );
+                      } else if (state.status == AuthStatus.success) {
+                        showSnackbar(
+                          context: context,
+                          message: 'Account created. Please login.',
+                          color: Colors.green,
+                        );
+                        Navigator.pop(context); // back to login
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading = state.status == AuthStatus.loading;
+                      return FilledButton(
+                        onPressed: isLoading ? null : _signup,
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Sign Up'),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   Row(

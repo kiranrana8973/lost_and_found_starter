@@ -1,5 +1,12 @@
 import 'package:get_it/get_it.dart';
 import 'package:lost_and_found_starter/core/hive/hive_service.dart';
+import 'package:lost_and_found_starter/features/auth/data/datasources/auth_datasource.dart';
+import 'package:lost_and_found_starter/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:lost_and_found_starter/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:lost_and_found_starter/features/auth/domain/repositories/auth_repository.dart';
+import 'package:lost_and_found_starter/features/auth/domain/usecases/login_usecase.dart';
+import 'package:lost_and_found_starter/features/auth/domain/usecases/register_usecase.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:lost_and_found_starter/features/batch/data/datasources/batch_datasource.dart';
 import 'package:lost_and_found_starter/features/batch/data/datasources/batch_local_datasource.dart';
 import 'package:lost_and_found_starter/features/batch/data/repositories/batch_repository_impl.dart';
@@ -21,6 +28,23 @@ Future<void> initDependencies() async {
 
   // 2. Features
   await _initBatch();
+  // why not await??
+  _initAuth();
+}
+
+void _initAuth() {
+  sl.registerSingleton<IAuthLocalDataSource>(AuthLocalDataSource());
+
+  sl.registerLazySingleton<IAuthRepository>(
+    () => AuthRepositoryImpl(local: sl()),
+  );
+
+  sl.registerLazySingleton(() => RegisterUsecase(repository: sl()));
+  sl.registerLazySingleton(() => LoginUsecase(repository: sl()));
+
+  sl.registerFactory(
+    () => AuthViewModel(registerUsecase: sl(), loginUsecase: sl()),
+  );
 }
 
 Future<void> _initBatch() async {

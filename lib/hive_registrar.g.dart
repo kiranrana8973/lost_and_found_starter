@@ -3,16 +3,19 @@
 // Check in to version control
 
 import 'package:hive_ce/hive_ce.dart';
+import 'package:lost_and_found_starter/features/auth/data/models/auth_hive_model.dart';
 import 'package:lost_and_found_starter/features/batch/data/models/batch_hive_model.dart';
 
 extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
+    registerAdapter(AuthHiveModelAdapter());
     registerAdapter(BatchHiveModelAdapter());
   }
 }
 
 extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
+    registerAdapter(AuthHiveModelAdapter());
     registerAdapter(BatchHiveModelAdapter());
   }
 }

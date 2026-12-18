@@ -1,7 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lost_and_found_starter/app/di/service_locator.dart';
+import 'package:lost_and_found_starter/core/snackbar/my_snackbar.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/features/auth/domain/usecases/login_usecase.dart';
 import 'package:lost_and_found_starter/features/auth/presentation/pages/signup_page.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_event.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_state.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_event.dart';
 import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_viewmodel.dart';
 import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -28,11 +33,16 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _login() {
-    // if (_formKey.currentState!.validate()) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
-    );
+    if (_formKey.currentState!.validate()) {
+      context.read<AuthViewModel>().add(
+        LoginEvent(
+          LoginParams(
+            email: _emailController.text,
+            password: _passwordController.text,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -95,12 +105,40 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _login,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    child: const Text('Login'),
+                  BlocConsumer<AuthViewModel, AuthState>(
+                    listener: (context, state) {
+                      if (state.status == AuthStatus.failure) {
+                        showSnackbar(
+                          context: context,
+                          message: state.errorMessage ?? 'Login failed',
+                        );
+                      } else if (state.status == AuthStatus.success) {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const DashboardPage(),
+                          ),
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading = state.status == AuthStatus.loading;
+                      return FilledButton(
+                        onPressed: isLoading ? null : _login,
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Login'),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -111,10 +149,17 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => BlocProvider(
-                              create: (_) =>
-                                  sl<BatchViewModel>()
-                                    ..add(const LoadBatchesEvent()),
+                            builder: (_) => MultiBlocProvider(
+                              providers: [
+                                BlocProvider(
+                                  create: (_) =>
+                                      sl<BatchViewModel>()
+                                        ..add(const LoadBatchesEvent()),
+                                ),
+                                BlocProvider(
+                                  create: (_) => sl<AuthViewModel>(),
+                                ),
+                              ],
                               child: const SignupPage(),
                             ),
                           ),

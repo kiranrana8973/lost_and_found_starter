@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lost_and_found_starter/app/di/service_locator.dart';
 import 'package:lost_and_found_starter/features/auth/presentation/pages/login_page.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/view_model/auth_viewmodel.dart';
 import 'package:lost_and_found_starter/features/profile/presentation/pages/profile_page.dart';
 import 'package:lost_and_found_starter/features/report/presentation/pages/report_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +29,12 @@ class _DashboardPageState extends State<DashboardPage> {
     // Clear the session here once the auth data layer exists.
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<AuthViewModel>(),
+          child: const LoginPage(),
+        ),
+      ),
       (route) => false,
     );
   }
