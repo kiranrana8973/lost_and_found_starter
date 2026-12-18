@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_state.dart';
+import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SignupPage extends StatefulWidget {
@@ -58,8 +61,9 @@ class _SignupPageState extends State<SignupPage> {
                   Text(
                     'Create Account',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 32),
                   TextFormField(
@@ -154,20 +158,36 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedBatch,
-                    decoration: const InputDecoration(
-                      labelText: 'Batch',
-                      prefixIcon: Icon(Icons.school_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _batches
-                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                        .toList(),
-                    onChanged: (value) =>
-                        setState(() => _selectedBatch = value),
-                    validator: (value) =>
-                        value == null ? 'Please select your batch' : null,
+                  BlocBuilder<BatchViewModel, BatchState>(
+                    builder: (context, state) {
+                      final isLoading =
+                          state.status == BatchStatus.initial ||
+                          state.status == BatchStatus.loading;
+                      final hasError = state.status == BatchStatus.failure;
+
+                      return DropdownButtonFormField<String>(
+                        initialValue: _selectedBatch,
+                        decoration: InputDecoration(
+                          labelText: 'Batch',
+                          prefixIcon: const Icon(Icons.school_outlined),
+                          border: const OutlineInputBorder(),
+                          helperText: isLoading ? 'Loading batches...' : null,
+                        ),
+                        items: state.batches
+                            .map(
+                              (b) => DropdownMenuItem(
+                                value: b.batchId,
+                                child: Text(b.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: isLoading
+                            ? null
+                            : (value) => setState(() => _selectedBatch = value),
+                        validator: (value) =>
+                            value == null ? 'Please select your batch' : null,
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(

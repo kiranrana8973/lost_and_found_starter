@@ -1,0 +1,9 @@
+import 'package:lost_and_found_starter/features/batch/domain/entities/batch_entity.dart';
+
+abstract interface class IBatchLocalDataSource {
+  Future<List<BatchEntity>> getAllBatches();
+  Future<BatchEntity> getBatchById(String batchId);
+  Future<BatchEntity> createBatch(BatchEntity batch);
+  Future<BatchEntity> updateBatch(BatchEntity batch);
+  Future<void> deleteBatch(String batchId);
+}

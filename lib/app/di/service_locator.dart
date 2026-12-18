@@ -1,0 +1,58 @@
+import 'package:get_it/get_it.dart';
+import 'package:lost_and_found_starter/core/hive/hive_service.dart';
+import 'package:lost_and_found_starter/features/batch/data/datasources/batch_datasource.dart';
+import 'package:lost_and_found_starter/features/batch/data/datasources/batch_local_datasource.dart';
+import 'package:lost_and_found_starter/features/batch/data/repositories/batch_repository_impl.dart';
+import 'package:lost_and_found_starter/features/batch/domain/repositories/batch_repository.dart';
+import 'package:lost_and_found_starter/features/batch/domain/usecases/create_batch_usecase.dart';
+import 'package:lost_and_found_starter/features/batch/domain/usecases/delete_batch_usecase.dart';
+import 'package:lost_and_found_starter/features/batch/domain/usecases/get_all_batches_usecase.dart';
+import 'package:lost_and_found_starter/features/batch/domain/usecases/get_batch_by_id_usecase.dart';
+import 'package:lost_and_found_starter/features/batch/domain/usecases/update_batch_usecase.dart';
+import 'package:lost_and_found_starter/features/batch/presentation/view_model/batch_viewmodel.dart';
+
+final sl = GetIt.instance;
+
+Future<void> initDependencies() async {
+  // 1. Open Hive first: the local data sources need the boxes.
+  await HiveService().init();
+
+  // Later (API): register Dio, Connectivity and NetworkInfo here.
+
+  // 2. Features
+  await _initBatch();
+}
+
+Future<void> _initBatch() async {
+  // Data source: create it, seed it, then register it.
+  final batchLocalDataSource = BatchLocalDataSource();
+  await batchLocalDataSource.seedBatches(); // temporary
+
+  // registerSingleton : only one instance is created and shared across the app.
+  sl.registerSingleton<IBatchLocalDataSource>(batchLocalDataSource);
+
+  // Later (API): register IBatchRemoteDataSource here.
+
+  // Repository : registerLazySingleton : only one instance is created and shared across the app, but it's created lazily (when first requested).
+  sl.registerLazySingleton<IBatchRepository>(
+    () => BatchRepositoryImpl(local: sl()),
+  );
+
+  // Usecases
+  sl.registerLazySingleton(() => GetAllBatchesUsecase(repository: sl()));
+  sl.registerLazySingleton(() => GetBatchByIdUsecase(repository: sl()));
+  sl.registerLazySingleton(() => CreateBatchUsecase(repository: sl()));
+  sl.registerLazySingleton(() => UpdateBatchUsecase(repository: sl()));
+  sl.registerLazySingleton(() => DeleteBatchUsecase(repository: sl()));
+
+  // Bloc: a factory, so each page gets a fresh one
+  // registerFactory : a new instance is created each time it's requested.
+  sl.registerFactory(
+    () => BatchViewModel(
+      getAllBatchesUsecase: sl(),
+      createBatchUsecase: sl(),
+      updateBatchUsecase: sl(),
+      deleteBatchUsecase: sl(),
+    ),
+  );
+}
