@@ -6,19 +6,28 @@ import 'package:lost_and_found_starter/features/batch/domain/repositories/batch_
 
 class BatchRepositoryImpl implements IBatchRepository {
   final IBatchLocalDataSource _local;
+  final IBatchRemoteDataSource _remote;
+
   // Later (API): add _remote and _networkInfo here.
 
-  BatchRepositoryImpl({required this._local});
+  BatchRepositoryImpl({required this._local, required this._remote});
 
   @override
   Future<Either<Failure, List<BatchEntity>>> getAllBatches() async {
     try {
-      final batches = await _local.getAllBatches();
-      return Right(batches);
-    } on LocalDatabaseFailure catch (e) {
+      try {
+        // Online: get from the API and save to Hive.
+        await _local.cacheBatches(await _remote.getAllBatches());
+      } on NetworkFailure {
+        // Offline: use Hive, unless nothing is saved yet.
+        if ((await _local.getAllBatches()).isEmpty) rethrow;
+      }
+      // Both cases read from Hive, already sorted by name.
+      return Right(await _local.getAllBatches());
+    } on Failure catch (e) {
       return Left(e);
-    } catch (e) {
-      return Left(LocalDatabaseFailure(e.toString()));
+    } catch (_) {
+      return const Left(ApiFailure('Could not load batches'));
     }
   }
 

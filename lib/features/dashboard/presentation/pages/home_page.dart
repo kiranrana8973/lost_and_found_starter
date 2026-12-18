@@ -9,7 +9,7 @@ class HomePage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.home_outlined, size: 64),
+          const Icon(Icons.home_outlined, size: 64),
           const SizedBox(height: 16),
           Text('Home', style: Theme.of(context).textTheme.headlineSmall),
         ],

@@ -6,4 +6,10 @@ abstract interface class IBatchLocalDataSource {
   Future<BatchEntity> createBatch(BatchEntity batch);
   Future<BatchEntity> updateBatch(BatchEntity batch);
   Future<void> deleteBatch(String batchId);
+
+  Future<void> cacheBatches(List<BatchEntity> batches);
+}
+
+abstract interface class IBatchRemoteDataSource {
+  Future<List<BatchEntity>> getAllBatches();
 }

@@ -21,3 +21,7 @@ class ApiFailure extends Failure {
   @override
   List<Object?> get props => [message, statusCode];
 }
+
+class NetworkFailure extends Failure {
+  const NetworkFailure([super.message = 'Could not reach the server']);
+}

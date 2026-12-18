@@ -79,4 +79,12 @@ class BatchLocalDataSource implements IBatchLocalDataSource {
       (b) => b.batchId != exceptBatchId && b.name.toLowerCase() == target,
     );
   }
+
+  /// Replaces the saved batches with the latest ones from the server.
+  @override
+  Future<void> cacheBatches(List<BatchEntity> batches) async {
+    final models = batches.map(BatchHiveModel.fromEntity);
+    await _box.clear();
+    await _box.putAll({for (final m in models) m.batchId: m});
+  }
 }
