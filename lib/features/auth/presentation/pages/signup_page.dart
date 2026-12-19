@@ -19,11 +19,21 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  final _nameController = TextEditingController(
+    text: 'John Doe',
+  ); // pre-filled for testing
+  final _emailController = TextEditingController(
+    text: 'john.doe@softwarica.edu.np',
+  ); // pre-filled for testing
+  final _phoneController = TextEditingController(
+    text: '9800000000',
+  ); // pre-filled for testing
+  final _passwordController = TextEditingController(
+    text: 'Password123!',
+  ); // pre-filled for testing
+  final _confirmPasswordController = TextEditingController(
+    text: 'Password123!',
+  ); // pre-filled for testing
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
@@ -245,8 +255,8 @@ class _SignupPageState extends State<SignupPage> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter a password';
                       }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                      if (value.length < 8) {
+                        return 'Password must be at least 8 characters';
                       }
                       return null;
                     },

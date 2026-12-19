@@ -7,7 +7,7 @@ class AuthEntity extends Equatable {
   final String phoneNumber;
   final String gender;
   final String batchId;
-  final String password;
+  final String? password;
 
   const AuthEntity({
     this.userId,

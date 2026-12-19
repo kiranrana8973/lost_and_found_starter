@@ -1,8 +1,12 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lost_and_found_starter/core/api/api_service.dart';
 import 'package:lost_and_found_starter/core/hive/hive_service.dart';
+import 'package:lost_and_found_starter/core/network/network_info.dart';
+import 'package:lost_and_found_starter/core/storage/token_service.dart';
 import 'package:lost_and_found_starter/features/auth/data/datasources/auth_datasource.dart';
 import 'package:lost_and_found_starter/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:lost_and_found_starter/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:lost_and_found_starter/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:lost_and_found_starter/features/auth/domain/repositories/auth_repository.dart';
 import 'package:lost_and_found_starter/features/auth/domain/usecases/login_usecase.dart';
@@ -28,17 +32,27 @@ Future<void> initDependencies() async {
 
   // Later (API): register Dio, Connectivity and NetworkInfo here.
   sl.registerLazySingleton(() => ApiService());
-  // 2. Features
+
+  sl.registerLazySingleton(() => Connectivity());
+  sl.registerLazySingleton<INetworkInfo>(() => NetworkInfo(connectivity: sl()));
+
+  // 2. Features -  because it does real asynchronous work at line 55: await batchLocalDataSource.seedBatches() writes to Hive
   await _initBatch();
   // why not await??
   _initAuth();
 }
 
 void _initAuth() {
+  sl.registerLazySingleton(() => TokenStorage());
+
   sl.registerSingleton<IAuthLocalDataSource>(AuthLocalDataSource());
 
+  sl.registerLazySingleton<IAuthRemoteDataSource>(
+    () => AuthRemoteDataSource(api: sl(), tokenStorage: sl()),
+  );
+
   sl.registerLazySingleton<IAuthRepository>(
-    () => AuthRepositoryImpl(local: sl()),
+    () => AuthRepositoryImpl(local: sl(), remote: sl(), networkInfo: sl()),
   );
 
   sl.registerLazySingleton(() => RegisterUsecase(repository: sl()));
@@ -66,7 +80,11 @@ Future<void> _initBatch() async {
 
   // Repository : registerLazySingleton : only one instance is created and shared across the app, but it's created lazily (when first requested).
   sl.registerLazySingleton<IBatchRepository>(
-    () => BatchRepositoryImpl(local: sl(), remote: sl()),
+    () => BatchRepositoryImpl(
+      local: sl(),
+      remote: sl(),
+      networkInfo: sl(),
+    ),
   );
 
   // Usecases

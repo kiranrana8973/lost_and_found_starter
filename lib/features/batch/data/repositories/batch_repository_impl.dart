@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:lost_and_found_starter/core/error/failure.dart';
+import 'package:lost_and_found_starter/core/network/network_info.dart';
 import 'package:lost_and_found_starter/features/batch/data/datasources/batch_datasource.dart';
 import 'package:lost_and_found_starter/features/batch/domain/entities/batch_entity.dart';
 import 'package:lost_and_found_starter/features/batch/domain/repositories/batch_repository.dart';
@@ -7,17 +8,20 @@ import 'package:lost_and_found_starter/features/batch/domain/repositories/batch_
 class BatchRepositoryImpl implements IBatchRepository {
   final IBatchLocalDataSource _local;
   final IBatchRemoteDataSource _remote;
+  final INetworkInfo _networkInfo;
 
   // Later (API): add _remote and _networkInfo here.
 
-  final bool _isConnected = true;
-
-  BatchRepositoryImpl({required this._local, required this._remote});
+  BatchRepositoryImpl({
+    required this._local,
+    required this._remote,
+    required this._networkInfo,
+  });
 
   @override
   Future<Either<Failure, List<BatchEntity>>> getAllBatches() async {
     try {
-      if (_isConnected) {
+      if (await _networkInfo.isConnected) {
         final batches = await _remote.getAllBatches(); // API
         return Right(batches);
       } else {

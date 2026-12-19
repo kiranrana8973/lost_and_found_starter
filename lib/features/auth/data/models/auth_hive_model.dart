@@ -55,6 +55,6 @@ class AuthHiveModel {
     phoneNumber: entity.phoneNumber,
     gender: entity.gender,
     batchId: entity.batchId,
-    password: entity.password,
+    password: entity.password ?? '',
   );
 }
