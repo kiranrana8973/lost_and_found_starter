@@ -1,8 +1,11 @@
+import 'package:lost_and_found_starter/app/routes/app_routes.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/core/widgets/my_loading_button.dart';
+import 'package:lost_and_found_starter/core/widgets/my_password_field.dart';
+import 'package:lost_and_found_starter/core/widgets/my_text_field.dart';
+import 'package:lost_and_found_starter/features/auth/presentation/pages/signup_page.dart';
 import 'package:lost_and_found_starter/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,7 +18,8 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
+
+  bool get _isLoading => false;
 
   @override
   void dispose() {
@@ -25,11 +29,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _login() {
-    // if (_formKey.currentState!.validate()) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
-    );
+    //if (!_formKey.currentState!.validate()) return;
+    AppRoutes.pushReplacement(context, const DashboardPage());
   }
 
   @override
@@ -51,39 +52,19 @@ class _LoginPageState extends State<LoginPage> {
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 32),
-                  TextFormField(
+                  MyTextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      hintText: '@softwarica.edu.np',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      border: OutlineInputBorder(),
-                    ),
+                    labelText: 'Email',
+                    hintText: '@softwarica.edu.np',
+                    prefixIcon: Icons.email_outlined,
                     validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  MyPasswordField(
                     controller: _passwordController,
-                    obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _login(),
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                      ),
-                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
@@ -92,23 +73,23 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(
+                  MyLoadingButton(
+                    text: 'Login',
+                    loadingText: 'Logging in...',
+                    icon: Icons.login,
+                    isLoading: _isLoading,
                     onPressed: _login,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    child: const Text('Login'),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       const Text("Don't have an account?"),
                       TextButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const SignupPage()),
-                        ),
+                        onPressed: _isLoading
+                            ? null
+                            : () => AppRoutes.push(context, const SignupPage()),
                         child: const Text('Sign up'),
                       ),
                     ],

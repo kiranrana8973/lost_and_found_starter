@@ -1,3 +1,4 @@
+import 'package:lost_and_found_starter/app/themes/app_theme.dart';
 import 'package:lost_and_found_starter/features/splash/presentation/pages/splash_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,9 +9,9 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
-      ),
+      theme: getLightTheme(),
+      darkTheme: getDarkTheme(),
+      themeMode: ThemeMode.light,
       home: const SplashPage(),
     );
   }

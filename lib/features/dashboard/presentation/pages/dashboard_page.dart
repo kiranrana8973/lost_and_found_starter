@@ -1,9 +1,7 @@
-import 'package:lost_and_found_starter/features/auth/presentation/pages/login_page.dart';
+import 'package:lost_and_found_starter/features/dashboard/presentation/pages/home_page.dart';
 import 'package:lost_and_found_starter/features/profile/presentation/pages/profile_page.dart';
 import 'package:lost_and_found_starter/features/report/presentation/pages/report_page.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'home_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -15,63 +13,72 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   int _currentIndex = 0;
 
-  static const _pages = [HomePage(), ReportPage(), ProfilePage()];
-  static const _titles = ['Home', 'Report', 'Profile'];
+  final _pages = <Widget>[
+    const HomePage(),
+    const ReportPage(),
+    const ProfilePage(),
+  ];
 
-  void _toggleTheme() {
-    // Theme switching goes here.
-  }
+  static const _titles = ['Home', 'Report Item', 'Profile'];
 
-  void _logout() {
-    // Clear the session here once the auth data layer exists.
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
-  }
+  void _toggleTheme() {}
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_titles[_currentIndex]),
         actions: [
-          if (_currentIndex == 0) ...[
+          if (_currentIndex == 0)
             IconButton(
               tooltip: 'Change theme',
               icon: const Icon(Icons.dark_mode_outlined),
               onPressed: _toggleTheme,
             ),
-            IconButton(
-              tooltip: 'Logout',
-              icon: const Icon(Icons.logout),
-              onPressed: _logout,
-            ),
-          ],
         ],
       ),
       body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: colorScheme.outline),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.16),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Report',
+          child: NavigationBar(
+            backgroundColor: Colors.transparent,
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (i) => setState(() => _currentIndex = i),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.add_circle_outline),
+                selectedIcon: Icon(Icons.add_circle),
+                label: 'Report',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+        ),
       ),
     );
   }

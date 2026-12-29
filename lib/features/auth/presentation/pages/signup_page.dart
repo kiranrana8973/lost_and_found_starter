@@ -1,4 +1,9 @@
+import 'package:lost_and_found_starter/app/routes/app_routes.dart';
 import 'package:lost_and_found_starter/core/utils/validators.dart';
+import 'package:lost_and_found_starter/core/widgets/my_dropdown_field.dart';
+import 'package:lost_and_found_starter/core/widgets/my_loading_button.dart';
+import 'package:lost_and_found_starter/core/widgets/my_password_field.dart';
+import 'package:lost_and_found_starter/core/widgets/my_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SignupPage extends StatefulWidget {
@@ -15,15 +20,26 @@ class _SignupPageState extends State<SignupPage> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
+
+  bool get _isLoading => false;
+  bool get _isLoadingBatches => false;
 
   static const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
   String? _selectedGender;
 
-  static final _batches = [
-    for (var year = 37; year <= 42; year++)
-      for (final section in ['A', 'B']) '$year-$section',
+  static const _batches = [
+    '37-A',
+    '37-B',
+    '38-A',
+    '38-B',
+    '39-A',
+    '39-B',
+    '40-A',
+    '40-B',
+    '41-A',
+    '41-B',
+    '42-A',
+    '42-B',
   ];
   String? _selectedBatch;
 
@@ -39,7 +55,6 @@ class _SignupPageState extends State<SignupPage> {
 
   void _signup() {
     if (!_formKey.currentState!.validate()) return;
-    // TODO: call register use case via view model
   }
 
   @override
@@ -62,15 +77,11 @@ class _SignupPageState extends State<SignupPage> {
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 32),
-                  TextFormField(
+                  MyTextField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Full Name',
-                      prefixIcon: Icon(Icons.person_outline),
-                      border: OutlineInputBorder(),
-                    ),
+                    labelText: 'Full Name',
+                    prefixIcon: Icons.person_outline,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter your name';
@@ -79,28 +90,20 @@ class _SignupPageState extends State<SignupPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  MyTextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      hintText: '@softwarica.edu.np',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      border: OutlineInputBorder(),
-                    ),
+                    labelText: 'Email',
+                    hintText: '@softwarica.edu.np',
+                    prefixIcon: Icons.email_outlined,
                     validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  MyTextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                      border: OutlineInputBorder(),
-                    ),
+                    labelText: 'Phone Number',
+                    prefixIcon: Icons.phone_outlined,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter your phone number';
@@ -143,7 +146,7 @@ class _SignupPageState extends State<SignupPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Radio<String>(value: g),
-                                    Text(g),
+                                    Flexible(child: Text(g)),
                                     const SizedBox(width: 8),
                                   ],
                                 ),
@@ -154,41 +157,22 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedBatch,
-                    decoration: const InputDecoration(
-                      labelText: 'Batch',
-                      prefixIcon: Icon(Icons.school_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _batches
-                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                        .toList(),
+                  MyDropdownField<String>(
+                    labelText: 'Batch',
+                    prefixIcon: Icons.school_outlined,
+                    items: _batches,
+                    itemLabel: (batch) => batch,
+                    value: _selectedBatch,
+                    isLoading: _isLoadingBatches,
+                    loadingText: 'Loading batches...',
                     onChanged: (value) =>
                         setState(() => _selectedBatch = value),
                     validator: (value) =>
                         value == null ? 'Please select your batch' : null,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  MyPasswordField(
                     controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                      ),
-                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter a password';
@@ -200,27 +184,11 @@ class _SignupPageState extends State<SignupPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  MyPasswordField(
                     controller: _confirmPasswordController,
-                    obscureText: _obscureConfirmPassword,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _signup(),
-                    decoration: InputDecoration(
-                      labelText: 'Confirm Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscureConfirmPassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                        onPressed: () => setState(
-                          () => _obscureConfirmPassword =
-                              !_obscureConfirmPassword,
-                        ),
-                      ),
-                    ),
+                    labelText: 'Confirm Password',
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please confirm your password';
@@ -232,20 +200,21 @@ class _SignupPageState extends State<SignupPage> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(
+                  MyLoadingButton(
+                    text: 'Sign Up',
+                    loadingText: 'Signing up...',
+                    icon: Icons.person_add_alt_1,
+                    isLoading: _isLoading,
                     onPressed: _signup,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    child: const Text('Sign Up'),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       const Text('Already have an account?'),
                       TextButton(
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () => AppRoutes.pop(context),
                         child: const Text('Login'),
                       ),
                     ],

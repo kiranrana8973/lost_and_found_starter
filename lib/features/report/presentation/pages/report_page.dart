@@ -1,3 +1,6 @@
+import 'package:lost_and_found_starter/core/widgets/my_dropdown_field.dart';
+import 'package:lost_and_found_starter/core/widgets/my_loading_button.dart';
+import 'package:lost_and_found_starter/core/widgets/my_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum ReportType { lost, found }
@@ -29,6 +32,9 @@ class _ReportPageState extends State<ReportPage> {
   String? _selectedCategory;
   ReportType _reportType = ReportType.lost;
 
+  bool get _isLoading => false;
+  bool get _isLoadingCategories => false;
+
   @override
   void dispose() {
     _itemNameController.dispose();
@@ -37,13 +43,10 @@ class _ReportPageState extends State<ReportPage> {
     super.dispose();
   }
 
-  void _pickImage() {
-    // Use Imagepicker
-  }
+  void _pickImage() {}
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    // Send to database or API (which will be taken care by your data layer)
   }
 
   @override
@@ -105,15 +108,11 @@ class _ReportPageState extends State<ReportPage> {
                   setState(() => _reportType = selection.first),
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            MyTextField(
               controller: _itemNameController,
               textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Item Name',
-                prefixIcon: Icon(Icons.inventory_2_outlined),
-                border: OutlineInputBorder(),
-              ),
+              labelText: 'Item Name',
+              prefixIcon: Icons.inventory_2_outlined,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter the item name';
@@ -122,30 +121,24 @@ class _ReportPageState extends State<ReportPage> {
               },
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                prefixIcon: Icon(Icons.category_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: _categories
-                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                  .toList(),
+            MyDropdownField<String>(
+              labelText: 'Category',
+              prefixIcon: Icons.category_outlined,
+              items: _categories,
+              itemLabel: (category) => category,
+              value: _selectedCategory,
+              isLoading: _isLoadingCategories,
+              loadingText: 'Loading categories...',
               onChanged: (value) => setState(() => _selectedCategory = value),
               validator: (value) =>
                   value == null ? 'Please select a category' : null,
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            MyTextField(
               controller: _locationController,
               textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Location',
-                prefixIcon: Icon(Icons.location_on_outlined),
-                border: OutlineInputBorder(),
-              ),
+              labelText: 'Location',
+              prefixIcon: Icons.location_on_outlined,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter the location';
@@ -154,26 +147,23 @@ class _ReportPageState extends State<ReportPage> {
               },
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            MyTextField(
               controller: _commentController,
               textCapitalization: TextCapitalization.sentences,
               keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
               minLines: 4,
               maxLines: 6,
-              decoration: const InputDecoration(
-                labelText: 'Comment',
-                hintText: 'Add any details that help identify the item',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(),
-              ),
+              labelText: 'Comment',
+              hintText: 'Add any details that help identify the item',
             ),
             const SizedBox(height: 24),
-            FilledButton(
+            MyLoadingButton(
+              text: 'Report Item',
+              loadingText: 'Submitting...',
+              icon: Icons.send,
+              isLoading: _isLoading,
               onPressed: _submit,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: const Text('Submit Report'),
             ),
           ],
         ),

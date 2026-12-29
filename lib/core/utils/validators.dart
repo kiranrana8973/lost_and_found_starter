@@ -1,7 +1,6 @@
 class Validators {
   Validators._();
 
-  // Local part, @, domain labels separated by dots, and a TLD of 2+ letters.
   static final _emailRegex = RegExp(
     r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$",
   );
